@@ -20,12 +20,20 @@ MonoBehaviour:
   itemType: 2
   heldPositionOffset: {x: 0, y: 0, z: -2}
   heldRotationOffset: {x: 0, y: 0, z: 0}
+  selectedSound: {fileID: 8300000, guid: bdf7e0c0072408f46b166f88c62acc5b, type: 3}
+  selectedSoundVolume: 1
+  dropSound: {fileID: 8300000, guid: 1e8bf56ae1c2d524f9d49df52fb60295, type: 3}
+  dropSoundVolume: 1
+  pickupSound: {fileID: 8300000, guid: bdf7e0c0072408f46b166f88c62acc5b, type: 3}
+  pickupSoundVolume: 1
   damage: 0
   attackRange: 0
   windUpTime: 0
   attackCooldown: 0
   attackState: 0
   idleState: 0
+  swingSound: {fileID: 0}
+  swingSoundVolume: 1
   hitWindowStart: 0
   hitWindowEnd: 0
   healAmount: 25

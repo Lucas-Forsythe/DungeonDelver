@@ -116,45 +116,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     // Hook to the Respawn button
     public void Respawn()
     {
-        Time.timeScale = 1f;
 
-        Vector3 pos = respawnPoint != null ? respawnPoint.position : startPosition;
-        Quaternion rot = respawnPoint != null ? respawnPoint.rotation : startRotation;
-
-        // CharacterController and Rigidbody both fight direct position changes
-        var cc = GetComponent<CharacterController>();
-        if (cc != null) cc.enabled = false;
-
-        transform.SetPositionAndRotation(pos, rot);
-        Physics.SyncTransforms();
-
-        if (cc != null) cc.enabled = true;
-
-        var rb = GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-        }
-
-        if (PlayerMove.Instance != null)
-        {
-            PlayerMove.Instance.enabled = true;
-            PlayerMove.Instance.updatingRotation = true;
-        }
-        if (Meele.Instance != null) Meele.Instance.updatingRotation = true;
-
-        if (deathPanel != null) deathPanel.SetActive(false);
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
-        CurrentHealth = MaxHealth;
-        UpdateUI();
-
-        if (Inventory.Instance != null) Inventory.Instance.ClearAll();
-        OnPlayerRespawned?.Invoke();
-        onRespawn?.Invoke();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     // Hook to the Quit to Menu button

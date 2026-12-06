@@ -49,26 +49,48 @@ public class CrabBoss : MonoBehaviour, IDamageable
     private Vector3 startPosition;
     private Quaternion startRotation;
 
+    [Header("Hit Audio Settings")]
+    [SerializeField] private AudioSource HitAudioSource;
+    [SerializeField] private AudioClip HitSound;
+    [SerializeField, Range(0f, 1f)] private float HitVolume = 1f;
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
 
-        startPosition = transform.position;
-        startRotation = transform.rotation;
-
         // Snap onto the NavMesh if the crab starts slightly off it
         if (!agent.isOnNavMesh)
         {
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 10f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+            {
                 agent.Warp(hit.position);
+            }
             else
-                Debug.LogWarning("CrabBoss: no NavMesh within 10 units. Bake the NavMesh under the boss or move it closer to the floor.", this);
+            {
+                Debug.LogWarning("CrabBoss: No NavMesh within 2 units. Check the floor NavMesh.", this);
+            }
         }
+
+        // Save the corrected starting position
+        startPosition = transform.position;
+        startRotation = transform.rotation;
 
         CurrentHealth = maxHealth;
         if (bossBarRoot != null) bossBarRoot.SetActive(false);
         UpdateBar();
+
+        // Create an AudioSource if one wasn't assigned
+        if (HitAudioSource == null)
+        {
+            HitAudioSource = GetComponent<AudioSource>();
+
+            if (HitAudioSource == null)
+                HitAudioSource = gameObject.AddComponent<AudioSource>();
+
+            HitAudioSource.spatialBlend = 1f;
+            HitAudioSource.playOnAwake = false;
+        }
     }
 
     private void OnEnable()
@@ -218,6 +240,11 @@ public class CrabBoss : MonoBehaviour, IDamageable
 
         if (!aggro) StartFight();                         // getting hit wakes it up
         CurrentHealth = Mathf.Max(CurrentHealth - amount, 0f);
+        // Play hit sound
+        if (HitSound != null && HitAudioSource != null)
+        {
+            HitAudioSource.PlayOneShot(HitSound, HitVolume);
+        }
         UpdateBar();
 
         if (IsDead) Die();

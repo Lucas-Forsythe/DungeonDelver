@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b3065611080d9b4a9981acbd356e7db, type: 3}
-  m_Name: BetterSword
+  m_Name: EnchantedSword
   m_EditorClassIdentifier: Assembly-CSharp::ItemScriptableObject
-  itemName: BetterSword
+  itemName: EnchantedSword
   itemIcon: {fileID: 21300000, guid: 8e4ba9382c1cadc4fa1c991fb23fe388, type: 3}
   maxStackSize: 1
   itemPrefab: {fileID: 8105817636599599742, guid: 6a813e3a07bd7d546a2b8bde2772cb4f, type: 3}
@@ -20,12 +20,20 @@ MonoBehaviour:
   itemType: 1
   heldPositionOffset: {x: 0.1, y: 0, z: -0.08}
   heldRotationOffset: {x: 0, y: 180, z: 0}
+  selectedSound: {fileID: 8300000, guid: c762058b1a12d864daf9dbbb8da1310b, type: 3}
+  selectedSoundVolume: 1
+  dropSound: {fileID: 8300000, guid: 23a7c469c244928409115860cb0dac12, type: 3}
+  dropSoundVolume: 1
+  pickupSound: {fileID: 8300000, guid: c762058b1a12d864daf9dbbb8da1310b, type: 3}
+  pickupSoundVolume: 1
   damage: 80
   attackRange: 0.5
   windUpTime: 0.3
   attackCooldown: 1
   attackState: Sword_Attack
   idleState: Sword_Idle
+  swingSound: {fileID: 8300000, guid: b8730055239f5494db558af96444d316, type: 3}
+  swingSoundVolume: 1
   hitWindowStart: 0.3
   hitWindowEnd: 0.6
   healAmount: 25

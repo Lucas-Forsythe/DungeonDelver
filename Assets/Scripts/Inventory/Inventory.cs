@@ -527,6 +527,16 @@ public class Inventory : MonoBehaviour
             if (itemData != null)
             {
                 AddItem(itemData.itemData, itemData.itemCount);
+
+                // Play Pickup Audio
+                if (itemData.itemData != null && itemData.itemData.pickupSound != null && sfxSource != null)
+                {
+                    sfxSource.PlayOneShot(
+                        itemData.itemData.pickupSound,
+                        itemData.itemData.pickupSoundVolume
+                    );
+                }
+
                 Destroy(itemData.gameObject);
             }
         }
@@ -623,6 +633,12 @@ public class Inventory : MonoBehaviour
         item.itemData = itemToDrop;
         item.itemCount = EquippedSlot.GetItemCount();
 
+        // Play Drop Audio
+        if (itemToDrop.dropSound != null && sfxSource != null)
+        {
+            sfxSource.PlayOneShot(itemToDrop.dropSound, itemToDrop.dropSoundVolume);
+        }
+
         EquippedSlot.ClearSlot();
     }
 
@@ -639,6 +655,12 @@ public class Inventory : MonoBehaviour
         EquippedItem = wanted;
 
         if (wanted == null) return;
+
+        // Play Selected Audio
+        if (wanted.selectedSound != null && sfxSource != null)
+        {
+            sfxSource.PlayOneShot(wanted.selectedSound, wanted.selectedSoundVolume);
+        }
 
         GameObject prefab = wanted.heldItem != null ? wanted.heldItem : wanted.itemPrefab;
         if (prefab != null)
@@ -673,5 +695,21 @@ public class Inventory : MonoBehaviour
 
         foreach (Slots slot in allSlots)
             slot.ClearSlot();
+    }
+
+    // Total count of every item across the inventory and hotbar
+    public Dictionary<ItemScriptableObject, int> GetInventoryTotals()
+    {
+        var totals = new Dictionary<ItemScriptableObject, int>();
+
+        foreach (Slots slot in allSlots)
+        {
+            if (!slot.HasItem()) continue;
+
+            ItemScriptableObject item = slot.GetItem();
+            totals.TryGetValue(item, out int count);
+            totals[item] = count + slot.GetItemCount();
+        }
+        return totals;
     }
 }

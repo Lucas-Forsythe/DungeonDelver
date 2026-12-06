@@ -20,12 +20,22 @@ MonoBehaviour:
   itemType: 0
   heldPositionOffset: {x: 0, y: 0, z: -2}
   heldRotationOffset: {x: 0, y: 0, z: 0}
+  selectedSound: {fileID: 8300000, guid: cd3f1b4655ce9474fbb0cf95ec58a1ad, type: 3}
+  selectedSoundVolume: 1
+  dropSound: {fileID: 8300000, guid: ae4d49635f9e4f74fb944b0ede4da11d, type: 3}
+  dropSoundVolume: 1
+  pickupSound: {fileID: 8300000, guid: be5de74b8a4fd194dadebcdb36784b98, type: 3}
+  pickupSoundVolume: 1
   damage: 40
   attackRange: 0.5
   windUpTime: 0.3
   attackCooldown: 1
   attackState: Sword_Attack
   idleState: Sword_Idle
+  swingSound: {fileID: 0}
+  swingSoundVolume: 1
   hitWindowStart: 0.3
   hitWindowEnd: 0.6
   healAmount: 25
+  useSound: {fileID: 0}
+  useSoundVolume: 1

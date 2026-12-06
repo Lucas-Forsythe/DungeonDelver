@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: -5958080332388009977}
   m_Layer: 0
   m_Name: Ruby_OBJ
-  m_TagString: Untagged
+  m_TagString: Ruby
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

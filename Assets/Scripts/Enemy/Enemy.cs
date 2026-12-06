@@ -26,6 +26,11 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     [SerializeField] public float TimeTilModelDestruction = 1f;
     [SerializeField] public ParticleSystem DeathParticles;
 
+    [Header("Hit Audio Settings")]
+    [SerializeField] private AudioSource HitAudioSource;
+    [SerializeField] private AudioClip HitSound;
+    [SerializeField, Range(0f, 1f)] private float HitVolume = 1f;
+
     private float CurrentHealth;
     private bool isDead;
     private Renderer[] Renderers;
@@ -52,6 +57,19 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     [SerializeField] public float VisionDistance = 10f;
     [SerializeField] public float MinChasingHealth = 80f; //Below this health the enemy flees instead of fighting
 
+    [Header("Attack Settings")]
+    [SerializeField] public float AttackDamage = 10f;
+    [SerializeField] public float AttackWindUp = 0.4f;       //Delay between starting a swing and the hit landing
+    [SerializeField] public float AttackHitWindow = 0.3f;    //How long the hit can land after the wind-up (keep above 0)
+    [SerializeField] public float AttackCooldown = 1.5f;
+    [Tooltip("The enemy walks up to this distance (flat) before it swings. Keep it above the NavMeshAgent's Stopping Distance.")]
+    [SerializeField] public float AttackHitRange = 2f;
+    [Tooltip("Optional: empty objects on the weapon or fists. Leave empty to use a plain range check.")]
+    [SerializeField] public Transform[] AttackPoints;
+    [SerializeField] public float AttackPointRadius = 0.5f;
+    [Tooltip("Animator trigger played when swinging (optional, ignored if it doesn't exist).")]
+    [SerializeField] public string AttackTrigger = "Attack";
+
     [Header("Flee Settings")]
     [SerializeField] public float FleeChancePercent = 10f; //Chance (0-100) to flee when health first drops below the threshold
     [SerializeField] public float FleeDuration = 5f; //Seconds before the enemy stops fleeing
@@ -59,9 +77,17 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     [SerializeField] public float FleeSpeedMultiplier = 1.3f;
     [SerializeField] public float FleeRepathInterval = 0.5f;
 
+
+
     private float baseSpeed;
     private float fleeRepathTimer;
     private float fleeTimer;
+
+    //Attack state
+    private Animator anim;
+    private Coroutine attackRoutine;
+    private bool isAttacking;
+    private float nextAttackTime;
 
     //Rolled once, the first time health drops below the threshold
     private bool hasRolledFlee;
@@ -82,6 +108,18 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         rb = GetComponent<Rigidbody>();
 
+        // Create an AudioSource if one wasn't assigned
+        if (HitAudioSource == null)
+        {
+            HitAudioSource = GetComponent<AudioSource>();
+
+            if (HitAudioSource == null)
+                HitAudioSource = gameObject.AddComponent<AudioSource>();
+
+            HitAudioSource.spatialBlend = 1f;
+            HitAudioSource.playOnAwake = false;
+        }
+
         //Make the Rigidbody kinematic so physics doesn't fight the NavMeshAgent
         if (rb != null)
             rb.isKinematic = true;
@@ -89,6 +127,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         Agent = GetComponent<NavMeshAgent>();
         if (Agent != null)
             baseSpeed = Agent.speed;
+
+        anim = GetComponentInChildren<Animator>();
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
@@ -135,6 +175,12 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         if (isDead) return;
 
         CurrentHealth -= Amount;
+        
+        // Play hit sound
+        if (HitSound != null && HitAudioSource != null)
+        {
+            HitAudioSource.PlayOneShot(HitSound, HitVolume);
+        }
 
         //First time below the threshold: roll the dice once to decide if this enemy runs
         if (!hasRolledFlee && CurrentHealth < MinChasingHealth)
@@ -188,6 +234,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        CancelAttack();
 
         // Stop the NavMeshAgent
         if (Agent != null)
@@ -196,9 +243,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         // Stop all enemy animations so the enemy cannot stand back up
         Animator[] animators = GetComponentsInChildren<Animator>();
 
-        foreach (Animator anim in animators)
+        foreach (Animator a in animators)
         {
-            anim.enabled = false;
+            a.enabled = false;
         }
 
         // Stop physics from interfering with the fall
@@ -362,7 +409,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private void Attacking()
     {
         IdleTimerCounter = IdleTime;
-        Agent.ResetPath();
 
         //Too hurt to keep fighting
         if (ShouldFlee)
@@ -371,10 +417,111 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             return;
         }
 
-        //Attack the player
+        //Player is dead, so stand down
+        if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead)
+        {
+            CancelAttack();
+            Agent.ResetPath();
+            state = State.Patrolling;
+            return;
+        }
+
+        //Player got away or went out of sight
         if (Vector3.Distance(transform.position, PlayerTransform.position) > AttackDistance || !CanSeePlayer)
         {
+            CancelAttack();
             state = State.Chasing;
+            return;
+        }
+
+        Vector3 flat = PlayerTransform.position - transform.position;
+        flat.y = 0f;
+        float flatDist = flat.magnitude;
+
+        //Stand still while swinging, otherwise close the gap
+        if (isAttacking || flatDist <= AttackHitRange)
+            Agent.ResetPath();
+        else
+            Agent.SetDestination(PlayerTransform.position);
+
+        if (!isAttacking && flatDist <= AttackHitRange && Time.time >= nextAttackTime)
+            attackRoutine = StartCoroutine(AttackRoutine());
+    }
+
+    private IEnumerator AttackRoutine()
+    {
+        isAttacking = true;
+        nextAttackTime = Time.time + AttackCooldown;
+        TriggerAttackAnimation();
+
+        yield return new WaitForSeconds(AttackWindUp);
+
+        //The hit can land at any point in the window, but only once per swing
+        float t = 0f;
+        bool hit = false;
+        while (t < AttackHitWindow && !isDead && !hit && state == State.Attacking)
+        {
+            hit = TryHitPlayer();
+            t += Time.deltaTime;
+            yield return null;
+        }
+
+        isAttacking = false;
+        attackRoutine = null;
+    }
+
+    private bool TryHitPlayer()
+    {
+        PlayerHealth player = PlayerHealth.Instance;
+        if (player == null || player.IsDead) return false;
+
+        if (AttackPoints != null && AttackPoints.Length > 0)
+        {
+            foreach (Transform point in AttackPoints)
+            {
+                if (point == null) continue;
+
+                foreach (Collider col in Physics.OverlapSphere(point.position, AttackPointRadius))
+                {
+                    if (col.GetComponentInParent<PlayerHealth>() == player)
+                    {
+                        player.Attack(AttackDamage);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        //Fallback: plain range check, with a little grace so a small step back doesn't dodge it
+        Vector3 flat = player.transform.position - transform.position;
+        flat.y = 0f;
+        if (flat.magnitude <= AttackHitRange + 0.5f)
+        {
+            player.Attack(AttackDamage);
+            return true;
+        }
+        return false;
+    }
+
+    private void CancelAttack()
+    {
+        if (attackRoutine != null) StopCoroutine(attackRoutine);
+        attackRoutine = null;
+        isAttacking = false;
+    }
+
+    private void TriggerAttackAnimation()
+    {
+        if (anim == null || anim.runtimeAnimatorController == null || string.IsNullOrEmpty(AttackTrigger)) return;
+
+        foreach (var p in anim.parameters)
+        {
+            if (p.name == AttackTrigger && p.type == AnimatorControllerParameterType.Trigger)
+            {
+                anim.SetTrigger(AttackTrigger);
+                return;
+            }
         }
     }
 
@@ -402,6 +549,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     private void StartFleeing()
     {
+        CancelAttack();
         state = State.Fleeing;
         fleeTimer = FleeDuration;
         fleeRepathTimer = 0f;

@@ -119,25 +119,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   LootPrefabs:
+  - {fileID: 8105817636599599742, guid: 6a813e3a07bd7d546a2b8bde2772cb4f, type: 3}
+  - {fileID: 8994791042994275494, guid: a772b052c30265f45a235c715f41d508, type: 3}
   - {fileID: 5247222705732696610, guid: 764f1ee0eaeb84f44994f3f121010cdc, type: 3}
   LootChances:
-  - 25
+  - 10
+  - 45
+  - 45
   LootSpawnOffset: {x: 0, y: 0.25, z: 0}
   MaxHealth: 100
   FlashColor: {r: 1, g: 0, b: 0, a: 1}
+  FallDuration: 0.5
   FlashDuration: 0.15
   EmissionIntensity: 2
   DeathRotation: 90
   TimeTilModelDestruction: 1
-  DeathParticles: {fileID: 0}
+  DeathParticles: {fileID: 5723502740690435190, guid: 6ee11a5ab0d4df5438c75df6a506e46a, type: 3}
   CurrentPointIndex: 0
   CurrentTarget: {x: 0, y: 0, z: 0}
   PositionThreshold: 0.5
-  PatrolPoints: []
+  PatrolPoints:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   IdleTime: 5
   AttackDistance: 5
   VisionDistance: 10
   MinChasingHealth: 80
+  AttackDamage: 10
+  AttackWindUp: 0.4
+  AttackHitWindow: 0.3
+  AttackCooldown: 1.5
+  AttackHitRange: 5
+  AttackPoints: []
+  AttackPointRadius: 0.5
+  AttackTrigger: Attack
   FleeChancePercent: 10
   FleeDuration: 5
   FleeDistance: 15

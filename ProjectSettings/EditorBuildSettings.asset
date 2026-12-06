@@ -9,8 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 6687d751c0cbb5c4eb12d6fef9d1655b
   - enabled: 1
+    path: Assets/Scenes/TrainingArea.unity
+    guid: 62a3abe18be069946b343059ccb5aaf4
+  - enabled: 1
     path: Assets/Scenes/LevelOne.unity
     guid: fb576575a2f329e48b0a93603d05caba
+  - enabled: 1
+    path: Assets/Scenes/Ending.unity
+    guid: 04dd35bf33cf18043ae461bfb6608da7
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

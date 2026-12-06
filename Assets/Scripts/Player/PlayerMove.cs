@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using PlayerInputComponent = UnityEngine.InputSystem.PlayerInput;
@@ -25,6 +26,10 @@ public class PlayerMove : MonoBehaviour
     private PlayerInputComponent PlayerInputComponent;
     public bool updatingRotation;
 
+    // Audio Variables
+    public AudioSource WalkingAudio;
+    public AudioSource JumpingAudio;
+
     private void Awake()
     {
         Instance = this;
@@ -45,6 +50,8 @@ public class PlayerMove : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        WalkingAudio.loop = true;
     }
 
     void FixedUpdate()
@@ -103,6 +110,12 @@ public class PlayerMove : MonoBehaviour
         if (isGrounded)
         {
             rb.AddForce(new Vector3(0, JumpForce, 0), ForceMode.Impulse);
+
+            // Play Jumping Audio
+            if (JumpingAudio != null)
+            {
+                JumpingAudio.Play();
+            }
         }
     }
 
@@ -120,11 +133,28 @@ public class PlayerMove : MonoBehaviour
     {
         if (!updatingRotation)
         {
+            WalkingAudio.Stop();
             return;
         }
 
         Vector3 Direction = transform.right * moveInput.x + transform.forward * moveInput.y;
         Direction = Direction.normalized;
         rb.linearVelocity = new Vector3(Direction.x * MoveSpeed, rb.linearVelocity.y, Direction.z * MoveSpeed);
+
+        // Play Walking Audio only while moving on the ground
+        if (isGrounded && moveInput.magnitude > 0.1f)
+        {
+            if (WalkingAudio != null && !WalkingAudio.isPlaying)
+            {
+                WalkingAudio.Play();
+            }
+        }
+        else
+        {
+            if (WalkingAudio != null && WalkingAudio.isPlaying)
+            {
+                WalkingAudio.Stop();
+            }
+        }
     }
 }

@@ -91,6 +91,13 @@ public class Meele : MonoBehaviour
     {
         canAttack = false;
         float startTime = Time.time;
+
+        // Play Sword Swing Audio
+        if (weapon.swingSound != null && Inventory.Instance.sfxSource != null)
+        {
+            Inventory.Instance.sfxSource.PlayOneShot(weapon.swingSound, weapon.swingSoundVolume);
+        }
+
         var hitThisSwing = new HashSet<IDamageable>();
 
         Animator anim = GetAnimator();

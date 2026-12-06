@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public enum ItemType { Generic, Melee, Consumable }
@@ -17,6 +18,16 @@ public class ItemScriptableObject : ScriptableObject
     public Vector3 heldPositionOffset;
     public Vector3 heldRotationOffset;   // euler angles
 
+    [Header("Audio")]
+    public AudioClip selectedSound;
+    [Range(0f, 1f)] public float selectedSoundVolume = 1f;
+
+    public AudioClip dropSound;
+    [Range(0f, 1f)] public float dropSoundVolume = 1f;
+
+    public AudioClip pickupSound;
+    [Range(0f, 1f)] public float pickupSoundVolume = 1f;
+
     [Header("Melee")]
     public float damage = 40f;
     public float attackRange = 0.5f;
@@ -24,6 +35,10 @@ public class ItemScriptableObject : ScriptableObject
     public float attackCooldown = 1f;
     public string attackState = "Sword_Attack";
     public string idleState = "Sword_Idle";
+
+    [Header("Melee Audio")]
+    public AudioClip swingSound;
+    [Range(0f, 1f)] public float swingSoundVolume = 1f;
 
     [Header("Melee hit window (fraction of the attack animation, 0-1)")]
     [Range(0f, 1f)] public float hitWindowStart = 0.3f;
